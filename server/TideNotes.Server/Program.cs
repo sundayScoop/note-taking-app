@@ -1,3 +1,5 @@
+using System.ClientModel;
+using OpenAI;
 using Tide.Asgard.AspNetCore.Authentication;
 using Tide.Asgard.AspNetCore.Authentication.SetupHelpers;
 using Tide.Asgard.AspNetCore.Authentication.TokenExchange;
@@ -22,9 +24,13 @@ policy.UseForEncyption();
 policy.UseForDecryption();
 builder.Services.AddSingleton(new NotesPolicy("tide-notes-v1", policy.BuildPolicy()));
 
-// Local model via Ollama (Agent:BaseUrl). No cloud API key is needed.
-builder.Services.AddHttpClient<OllamaChatClient>(c => c.Timeout = TimeSpan.FromMinutes(5));
-builder.Services.Configure<AgentOptions>(builder.Configuration.GetSection("Agent"));
+// The agent's LLM: any OpenAI-compatible endpoint (Ollama, OpenAI, Azure OpenAI, Anthropic, Gemini, vLLM, ...).
+// Which one is configuration only: Agent:Endpoint, Agent:Model, Agent:ApiKey.
+var llm = builder.Configuration.GetSection("Agent");
+builder.Services.AddSingleton(new OpenAIClient(
+        new ApiKeyCredential(llm["ApiKey"] ?? throw new InvalidOperationException("Agent:ApiKey is missing.")),
+        new OpenAIClientOptions { Endpoint = new Uri(llm["Endpoint"] ?? throw new InvalidOperationException("Agent:Endpoint is missing.")) })
+    .GetChatClient(llm["Model"] ?? throw new InvalidOperationException("Agent:Model is missing.")));
 
 builder.Services.AddSingleton<NoteStore>();
 builder.Services.AddScoped<TidecloakPolicyProvider>();

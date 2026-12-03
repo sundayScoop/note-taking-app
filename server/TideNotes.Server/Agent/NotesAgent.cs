@@ -1,23 +1,16 @@
-using Microsoft.Extensions.Options;
-using TideNotes.Server.Notes;
+using Microsoft.Agents.AI;
+using OpenAI.Chat;
 
 namespace TideNotes.Server.Agent;
 
-public sealed class AgentOptions
-{
-    /// <summary>Ollama model tag. qwen2.5:7b supports native tool calling.</summary>
-    public string Model { get; set; } = "qwen2.5:7b";
-    public string BaseUrl { get; set; } = "http://127.0.0.1:11434";
-    public int MaxTurns { get; set; } = 8;
-}
-
 /// <summary>
-/// Tool-use loop on a local model. It runs inside the caller's request, so every tool call uses the caller's
-/// delegated Tide approval. The model decides which tool to call; Tide decides what the caller may decrypt.
+/// The notes agent. Microsoft Agent Framework runs the model and the tool loop. It runs inside the caller's request,
+/// so every tool call uses the caller's delegated Tide approval. The model decides which tool to call; Tide decides
+/// what the caller may decrypt.
 /// </summary>
-public sealed class NotesAgent(OllamaChatClient llm, NoteTools tools, IOptions<AgentOptions> options)
+public sealed class NotesAgent(ChatClient llm, NoteTools tools)
 {
-    private const string SystemPrompt = """
+    private const string Instructions = """
         You are the assistant inside a private notes app. You search, read and create the signed-in user's notes
         with the tools provided. You can see only that user's notes.
 
@@ -29,28 +22,9 @@ public sealed class NotesAgent(OllamaChatClient llm, NoteTools tools, IOptions<A
 
     public async Task<string> RunAsync(string ownerId, string userMessage, CancellationToken ct)
     {
-        var settings = options.Value;
-        List<OllamaMessage> messages =
-        [
-            new("system", SystemPrompt),
-            new("user", userMessage),
-        ];
-
-        for (var turn = 0; turn < settings.MaxTurns; turn++)
-        {
-            var reply = await llm.ChatAsync(messages, tools.Definitions, ct);
-            messages.Add(reply);
-
-            if (reply.ToolCalls is not { Count: > 0 })
-                return reply.Content.Length > 0 ? reply.Content : "(no answer)";
-
-            foreach (var call in reply.ToolCalls)
-            {
-                var (content, isError) = await tools.InvokeAsync(ownerId, call.Function.Name, call.Function.Arguments);
-                messages.Add(new OllamaMessage("tool", isError ? $"ERROR: {content}" : content, ToolName: call.Function.Name));
-            }
-        }
-
-        return "Stopped: the agent reached its turn limit before finishing. Try a narrower request.";
+        // Built per request because the tools are bound to this caller.
+        AIAgent agent = llm.AsAIAgent(instructions: Instructions, name: "notes-agent", tools: tools.For(ownerId));
+        var response = await agent.RunAsync(userMessage, cancellationToken: ct);
+        return response.Text;
     }
 }

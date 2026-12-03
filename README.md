@@ -20,13 +20,13 @@ E2EE template instead (`templates/nextjs-e2ee-vault`); the agent cannot work on 
 ## Layout
 
 ```
-server/TideNotes.Server/          .NET 10 API + agent (Asgard + Anthropic SDK)
-  Program.cs                     Asgard setup, policy, DI
+server/TideNotes.Server/          .NET 10 API + agent (Asgard + Microsoft Agent Framework)
+  Program.cs                     Asgard setup, policy, LLM endpoint, DI
   Notes/TideNoteCrypto.cs        Lock / Unlock through Asgard; policy setup
   Notes/NoteService.cs           storage + crypto; owner id always from the token
   Notes/NoteStore.cs             JSON-file store of ciphertext only
   Notes/NotesController.cs       REST: /api/notes
-  Agent/NotesAgent.cs            tool-use loop on the Claude Messages API
+  Agent/NotesAgent.cs            Agent Framework agent (model + tool loop)
   Agent/NoteTools.cs             search_notes, read_note, create_note (no delete)
   Agent/AgentController.cs       POST /api/agent
 client/                          Vite + React UI, logs in with @tidecloak/js (DPoP)
@@ -38,7 +38,7 @@ client/                          Vite + React UI, logs in with @tidecloak/js (DP
 |---|---|
 | Save note | browser -> `POST /api/notes` -> `Lock()` under policy `tide-notes-v1` -> store ciphertext |
 | Open / list notes | `GET /api/notes` -> one batch `Unlock()` for the owner's notes -> plaintext in the response only |
-| Agent chat | `POST /api/agent` -> Claude picks a tool -> tool runs as the owner -> `Lock`/`Unlock` as needed |
+| Agent chat | `POST /api/agent` -> the model picks a tool -> tool runs as the owner -> `Lock`/`Unlock` as needed |
 
 - **Authorization is Tide's, not the app's.** The policy uses `SimpleTagBasedDecryption:1` with the
   tag `note`. A caller needs the realm roles `_tide_note.encrypt` to lock and `_tide_note.decrypt` to
@@ -55,7 +55,8 @@ client/                          Vite + React UI, logs in with @tidecloak/js (DP
 
 ## Setup
 
-You need: .NET 10 SDK, Node.js 18+, a running TideCloak with IGA enabled, and Ollama with `qwen2.5:7b` on 127.0.0.1:11434. No cloud API key is used.
+You need: .NET 10 SDK, Node.js 18+, a running TideCloak with IGA enabled, and an LLM with tool calling behind an
+OpenAI-compatible API. The example config uses local Ollama with `qwen2.5:7b`; no cloud API key is needed for that.
 
 ### 1. Licence and realm (you do this, not the agent)
 
@@ -80,24 +81,38 @@ are decisions for the person who owns the deployment. Follow the realm steps in
 ### 3. Run
 
 ```bash
-ollama pull qwen2.5:7b                 # local model; server on 127.0.0.1:11434
+ollama pull qwen2.5:7b                 # only if you use the default local model
 cd client && npm install && npx vite build && cd ..
 dotnet run --project server/TideNotes.Server
 ```
 
-Open http://localhost:3000 and log in. Model: `Agent:Model` in `appsettings.json`, default
-`qwen2.5:7b` (served by Ollama at `Agent:BaseUrl`).
+Open http://localhost:3000 and log in.
+
+### Choosing the LLM
+
+The agent runs on Microsoft Agent Framework against any OpenAI-compatible endpoint. Switching provider is
+configuration only: set `Agent:Endpoint`, `Agent:Model` and `Agent:ApiKey`. Keep real keys in user-secrets
+(`dotnet user-secrets set Agent:ApiKey <key> --project server/TideNotes.Server`), not in `appsettings.json`.
+
+| Provider | `Agent:Endpoint` |
+|---|---|
+| Ollama (local, default) | `http://127.0.0.1:11434/v1` (key: any non-empty value) |
+| OpenAI | `https://api.openai.com/v1` |
+| Anthropic (OpenAI compatibility layer) | `https://api.anthropic.com/v1/` |
+| Azure OpenAI | `https://<resource>.openai.azure.com/openai/v1/` |
+
+The model must support tool calling. **A cloud provider receives the text of every note the agent reads.**
 
 ## Verification status
 
 | Check | Result |
 |---|---|
-| `dotnet build` (Asgard 0.1.1, Anthropic 13.14.0) | passes, 0 warnings |
+| `dotnet build` (Asgard 0.1.1, Microsoft.Agents.AI.OpenAI 1.28.0) | passes, 0 warnings |
 | Client `vite build` against @tidecloak/js 0.14.46 from npm | passes |
 | Server boots and serves the page | yes (placeholder config) |
 | Unauthenticated API call | returns 500, not 401, **with placeholder config**: Asgard rejects the empty `jwk` key set at startup. A real adapter export fixes it. |
 | Lock / unlock against a real realm | **not run**: no TideCloak, ORKs or realm licence here |
-| Agent tool loop against local Ollama (qwen2.5:7b) | tool calling checked directly against Ollama; full agent run **not run** (needs a logged-in user) |
+| Agent Framework tool loop | checked against a stub OpenAI-compatible server (tool call, result, final answer); against a real model with a logged-in user **not run** |
 | Policy approval and delegation flow in a browser | **not run** |
 
 Run the checks in the last three rows before you trust the app with real data.
