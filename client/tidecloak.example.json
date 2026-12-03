@@ -1,12 +1,34 @@
 {
-  "_comment": "TEMPLATE. Copy to tidecloak.json and replace with the public client's adapter export (README step 2).",
-  "realm": "REPLACE_WITH_REALM",
+  "realm": "notes",
   "auth-server-url": "http://localhost:8080/",
   "ssl-required": "external",
   "resource": "browser-login-page",
   "public-client": true,
   "confidential-port": 0,
   "jwk": {
-    "keys": []
-  }
+    "keys": [
+      {
+        "kid": "bmXPOecWoSF17kWNUwhAYFFfYD_9oxVTliJXNlwtDQ4",
+        "kty": "OKP",
+        "alg": "EdDSA",
+        "use": "sig",
+        "crv": "Ed25519",
+        "x": "iapMdzT4Ai17M6IsspN5nO2np2sn8zRic-17ec4_sOo"
+      }
+    ]
+  },
+  "backgroundUrl": "http://localhost:8080/realms/notes/tide-idp-resources/images/BACKGROUND_IMAGE",
+  "logoUrl": "http://localhost:8080/realms/notes/tide-idp-resources/images/LOGO",
+  "homeOrkUrl": "http://localhost:1001",
+  "vendorId": "da502430-dc55-4af9-b0a6-d9feeec618a4",
+  "client-origin-auth-http://localhost:3000": "PF3r4DFBHJ1FJEKx/doQNfrDJ+/BjlPC87OUyCWm3z+HOVVA2gEp789hH0wqmIvvgIUhjSNGmTIIrVXoNsdwDg==",
+  "client-origin-auth-http://localhost:8080": "/B4Ex753i+8L1dXB1g9vqdYHhvbK+SU3+S5PyFlMahKwc2aaX7neLu2DW55Vrf262OjBcgkxGHBecK/ETFRPBg==",
+  "gVVK": "89AA4C7734F8022D7B33A22CB293799CEDA7A76B27F3346273ED7B79CE3FB0EA",
+  "vvkId": "da502430-dc55-4af9-b0a6-d9feeec618a4",
+  "orkUrl": "http://hostgateway:1001",
+  "payerPublic": "2000006a491c01a07fac68c0de5a88a4d0b8a288410296ef2670211e5260be5a66c2f2",
+  "obfGVVK": "89AA4C7734F8022D7B33A22CB293799CEDA7A76B27F3346273ED7B79CE3FB0EA",
+  "gVRKCertificate": "h7u0NvFQMwfHWoD0jmEOSVc/rpetCRkDVvHSZytkBejmJB8xREUWB/c+44ZBHTCX0koZcRcCYmG/j3/YyO9dBA==",
+  "thresholdT": 3,
+  "thresholdN": 5
 }

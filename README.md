@@ -15,9 +15,9 @@ assistant reads.
 ## Prerequisites
 
 - .NET 10 SDK and Node.js 18+
-- A TideCloak realm with Tide enabled, containing:
-  - a confidential backend client
-  - a public client `browser-login-page` with redirect URI and web origin `http://localhost:3000`
+- A licensed TideCloak realm containing:
+  - the two clients in `tidecloak/`: import `tidenotes-backend.json` first, then `browser-login-page.json`
+    (Clients -> Import client)
   - realm roles `_tide_note.encrypt` and `_tide_note.decrypt`, assigned to your users
 - `127.0.0.1 <realm>.client.localhost` in `/etc/hosts`
 - An LLM endpoint with tool calling, e.g. a free [Groq](https://console.groq.com) key or local Ollama

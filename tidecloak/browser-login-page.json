@@ -1,0 +1,36 @@
+{
+  "clientId": "browser-login-page",
+  "name": "Tide Notes web UI",
+  "description": "Public client the Tide Notes browser app logs in with (tidecloak-js, PKCE, DPoP-bound tokens).",
+  "enabled": true,
+  "protocol": "openid-connect",
+  "publicClient": true,
+  "standardFlowEnabled": true,
+  "implicitFlowEnabled": false,
+  "directAccessGrantsEnabled": false,
+  "serviceAccountsEnabled": false,
+  "fullScopeAllowed": true,
+  "rootUrl": "http://localhost:3000",
+  "baseUrl": "/",
+  "redirectUris": ["http://localhost:3000/*"],
+  "webOrigins": ["http://localhost:3000"],
+  "attributes": {
+    "pkce.code.challenge.method": "S256",
+    "dpop.bound.access.tokens": "true",
+    "post.logout.redirect.uris": "http://localhost:3000/*"
+  },
+  "protocolMappers": [
+    {
+      "name": "tidenotes-backend-audience",
+      "protocol": "openid-connect",
+      "protocolMapper": "oidc-audience-mapper",
+      "consentRequired": false,
+      "config": {
+        "included.client.audience": "tidenotes-backend",
+        "access.token.claim": "true",
+        "id.token.claim": "false",
+        "introspection.token.claim": "true"
+      }
+    }
+  ]
+}
