@@ -7,6 +7,9 @@ using Tide.Asgard.Core.PolicyHelpers;
 using TideNotes.Server.Agent;
 using TideNotes.Server.Notes;
 
+// Loads the repo's gitignored .env (e.g. Agent__ApiKey) into environment variables. Real env vars win.
+DotNetEnv.Env.TraversePath().NoClobber().Load();
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();

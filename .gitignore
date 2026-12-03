@@ -16,3 +16,6 @@ server/TideNotes.Server/*.pem
 server/TideNotes.Server/appsettings.json
 client/tidecloak.json
 server/TideNotes.Server/data/
+
+# Local env vars (LLM API key). Copy .env.example to .env.
+.env
