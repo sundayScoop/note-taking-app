@@ -7,7 +7,7 @@
     "build": "vite build"
   },
   "dependencies": {
-    "@tidecloak/js": "file:../vendor/tidecloak-js/packages/tidecloak-js",
+    "@tidecloak/js": "^0.14.46",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },

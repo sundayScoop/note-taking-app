@@ -30,8 +30,6 @@ server/TideNotes.Server/          .NET 10 API + agent (Asgard + Anthropic SDK)
   Agent/NoteTools.cs             search_notes, read_note, create_note (no delete)
   Agent/AgentController.cs       POST /api/agent
 client/                          Vite + React UI, logs in with @tidecloak/js (DPoP)
-vendor/tidecloak-js/             @tidecloak/js 0.12.15 built from branch main-asgard-merge
-                                 (commit fd6c41f or later, which answers the delegation challenge)
 ```
 
 ## How it works
@@ -95,7 +93,7 @@ Open http://localhost:3000 and log in. Model: `Agent:Model` in `appsettings.json
 | Check | Result |
 |---|---|
 | `dotnet build` (Asgard 0.1.1, Anthropic 13.14.0) | passes, 0 warnings |
-| Client `vite build` against the delegation-capable tidecloak-js | passes |
+| Client `vite build` against @tidecloak/js 0.14.46 from npm | passes |
 | Server boots and serves the page | yes (placeholder config) |
 | Unauthenticated API call | returns 500, not 401, **with placeholder config**: Asgard rejects the empty `jwk` key set at startup. A real adapter export fixes it. |
 | Lock / unlock against a real realm | **not run**: no TideCloak, ORKs or realm licence here |
