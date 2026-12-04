@@ -1,5 +1,8 @@
 # Tide Notes
 
+
+## TODO - FIX UP NOTE TOOLS
+
 A notes app with an AI assistant. Notes are encrypted and decrypted by a .NET backend through Tide's
 Asgard SDK: the Tide network does the cryptography, so the backend never holds a key, and who may
 decrypt is set by the user's TideCloak roles. The assistant runs on Microsoft Agent Framework and can
