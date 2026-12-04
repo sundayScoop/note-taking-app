@@ -15,6 +15,17 @@ public sealed class NoteTools(NoteService notes)
     public IList<AITool> For(string ownerId) =>
     [
         AIFunctionFactory.Create(
+            async () =>
+            {
+                var all = await notes.ListAsync(ownerId);
+                return JsonSerializer.Serialize(all
+                    .OrderByDescending(n => n.UpdatedAt)
+                    .Select(n => new { n.Id, n.Title, n.CreatedAt, n.UpdatedAt }));
+            },
+            "list_notes",
+            $"List the headers of the user's notes as JSON with id, title, creation and update times, without bodies. Returns at most {NoteService.MaxListSize} notes."),
+
+        AIFunctionFactory.Create(
             async ([Description("Text to look for")] string query) =>
             {
                 var hits = await notes.SearchAsync(ownerId, query);
@@ -30,7 +41,7 @@ public sealed class NoteTools(NoteService notes)
                 return note is null ? "ERROR: No note with that id." : JsonSerializer.Serialize(note);
             },
             "read_note",
-            "Read one of the user's notes by id. Use an id returned by search_notes."),
+            "Read one of the user's notes by id. Use an id returned by list_notes or search_notes."),
 
         AIFunctionFactory.Create(
             async (string title, string body) => JsonSerializer.Serialize(await notes.CreateAsync(ownerId, title, body)),

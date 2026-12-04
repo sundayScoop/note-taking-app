@@ -1,5 +1,3 @@
-using System.ClientModel;
-using OpenAI;
 using Tide.Asgard.AspNetCore.Authentication;
 using Tide.Asgard.AspNetCore.Authentication.SetupHelpers;
 using Tide.Asgard.AspNetCore.Authentication.TokenExchange;
@@ -27,20 +25,15 @@ policy.UseForEncyption();
 policy.UseForDecryption();
 builder.Services.AddSingleton(new NotesPolicy("tide-notes-v1", policy.BuildPolicy()));
 
-// The agent's LLM: any OpenAI-compatible endpoint (Ollama, OpenAI, Azure OpenAI, Anthropic, Gemini, vLLM, ...).
-// Which one is configuration only: Agent:Endpoint, Agent:Model, Agent:ApiKey.
-var llm = builder.Configuration.GetSection("Agent");
-builder.Services.AddSingleton(new OpenAIClient(
-        new ApiKeyCredential(llm["ApiKey"] ?? throw new InvalidOperationException("Agent:ApiKey is missing.")),
-        new OpenAIClientOptions { Endpoint = new Uri(llm["Endpoint"] ?? throw new InvalidOperationException("Agent:Endpoint is missing.")) })
-    .GetChatClient(llm["Model"] ?? throw new InvalidOperationException("Agent:Model is missing.")));
-
 builder.Services.AddSingleton<NoteStore>();
 builder.Services.AddScoped<TidecloakPolicyProvider>();
 builder.Services.AddScoped<TideNoteCrypto>();
 builder.Services.AddScoped<NoteService>();
 builder.Services.AddScoped<NoteTools>();
-builder.Services.AddScoped<NotesAgent>();
+
+// The agent's LLM: any OpenAI-compatible endpoint (Ollama, OpenAI, Azure OpenAI, Anthropic, Gemini, vLLM, ...).
+// Which one is configuration only: Agent:Endpoint, Agent:Model, Agent:ApiKey (and optionally Agent:BasePrompt).
+builder.AddNotesAgent();
 
 var app = builder.Build();
 
