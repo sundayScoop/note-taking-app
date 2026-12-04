@@ -16,8 +16,7 @@ public sealed record NoteInput(string Title, string Body);
 [Route("api/notes")]
 public sealed class NotesController(NoteService notes) : ControllerBase
 {
-    private string OwnerId => User.FindFirst("sub")?.Value ?? User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value
-        ?? throw new UnauthorizedAccessException("Token has no sub claim.");
+    private string OwnerId => User.OwnerId();
 
     [HttpGet]
     [RequireExchangeApproval(ApprovalRequirement.TideEnabled)]

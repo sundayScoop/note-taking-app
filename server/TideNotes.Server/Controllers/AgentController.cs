@@ -18,7 +18,7 @@ public sealed class AgentController(IAgentService agent) : ControllerBase
     [RequireNotesPolicy]
     public async Task<IActionResult> Ask(AgentRequest request, CancellationToken ct)
     {
-        var reply = await agent.GetGenericUserNotesRequest(request.Message, ct);
+        var reply = await agent.GetGenericUserNotesRequest(User.OwnerId(), request.Message, ct);
         return Ok(new { reply });
     }
 }
