@@ -17,9 +17,6 @@ public sealed class NoteService(NoteStore store, TideNoteCrypto crypto)
 
     private sealed record Payload(string Title, string Body);
 
-    /// <summary>Null when locking works; otherwise a message saying why it does not yet (policy approval).</summary>
-    public Task<string?> EnsureReadyAsync() => crypto.EnsurePolicyAsync();
-
     public async Task<List<NoteDto>> ListAsync(string ownerId)
     {
         var stored = await store.ForOwnerAsync(ownerId);

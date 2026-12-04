@@ -21,26 +21,26 @@ public sealed class NotesController(NoteService notes) : ControllerBase
 
     [HttpGet]
     [RequireExchangeApproval(ApprovalRequirement.TideEnabled)]
+    [RequireNotesPolicy]
     public async Task<IActionResult> List()
     {
-        if (await notes.EnsureReadyAsync() is { } pending) return Accepted(new { message = pending });
         return Ok(await notes.ListAsync(OwnerId));
     }
 
     [HttpPost]
     [RequireExchangeApproval(ApprovalRequirement.TideEnabled)]
+    [RequireNotesPolicy]
     public async Task<IActionResult> Create(NoteInput input)
     {
-        if (await notes.EnsureReadyAsync() is { } pending) return Accepted(new { message = pending });
         try { return Ok(await notes.CreateAsync(OwnerId, input.Title, input.Body)); }
         catch (ArgumentException ex) { return BadRequest(new { message = ex.Message }); }
     }
 
     [HttpPut("{id}")]
     [RequireExchangeApproval(ApprovalRequirement.TideEnabled)]
+    [RequireNotesPolicy]
     public async Task<IActionResult> Update(string id, NoteInput input)
     {
-        if (await notes.EnsureReadyAsync() is { } pending) return Accepted(new { message = pending });
         try
         {
             var updated = await notes.UpdateAsync(OwnerId, id, input.Title, input.Body);
