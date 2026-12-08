@@ -2,11 +2,14 @@ using System.Text.Json;
 
 namespace TideNotes.Server.Notes;
 
-/// <summary>What is stored: ciphertext and an owner id. No titles, no bodies.</summary>
-public sealed record StoredNote(string Id, string OwnerId, string Cipher, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt);
+/// <summary>
+/// What is stored: the title in plain text, the body as ciphertext, and an owner id.
+/// Title is null on notes saved before titles moved out of the cipher; those hold the title inside Cipher.
+/// </summary>
+public sealed record StoredNote(string Id, string OwnerId, string? Title, string Cipher, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt);
 
 /// <summary>
-/// JSON-file store for ciphertext. A demo store: one process, one file, rewritten on each change.
+/// JSON-file store for notes. A demo store: one process, one file, rewritten on each change.
 /// Replace with a database for production. Every query takes the owner id, so one user never sees another's rows.
 /// </summary>
 public sealed class NoteStore

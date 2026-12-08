@@ -3,10 +3,11 @@
 
 ## TODO - FIX UP NOTE TOOLS
 
-A notes app with an AI assistant. Notes are encrypted and decrypted by a .NET backend through Tide's
-Asgard SDK: the Tide network does the cryptography, so the backend never holds a key, and who may
-decrypt is set by the user's TideCloak roles. The assistant runs on Microsoft Agent Framework and can
-search, read and create the signed-in user's notes. It works with any OpenAI-compatible LLM, local
+A notes app with an AI assistant. Note bodies are encrypted and decrypted by a .NET backend through
+Tide's Asgard SDK: the Tide network does the cryptography, so the backend never holds a key, and who
+may decrypt is set by the user's TideCloak roles. Note titles are not encrypted: they are stored in
+plain text. The assistant runs on Microsoft Agent Framework and can search, read and create the
+signed-in user's notes. It works with any OpenAI-compatible LLM, local
 (Ollama) or hosted (Groq, OpenAI, ...).
 
 The server sees note text while it serves a request, and the LLM receives the text of every note the

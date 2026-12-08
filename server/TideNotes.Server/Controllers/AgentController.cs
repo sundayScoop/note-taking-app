@@ -9,16 +9,15 @@ public sealed record AgentRequest(string Message);
 
 [Authorize]
 [ApiController]
-[Route("api/agent")]
-public sealed class AgentController(IAgentService agent) : ControllerBase
+[Route("user/agent")]
+public sealed class AgentController(Qwen4Context qwen4Context) : ControllerBase
 {
-    /// <summary>One chat turn. The agent may search, read or create notes on the caller's behalf.</summary>
     [HttpPost]
     [RequireExchangeApproval(ApprovalRequirement.TideEnabled)]
     [RequireNotesPolicy]
-    public async Task<IActionResult> Ask(AgentRequest request, CancellationToken ct)
+    public async Task<IActionResult> Ask(AgentRequest request)
     {
-        var reply = await agent.GetGenericUserNotesRequest(User.OwnerId(), request.Message, ct);
+        var reply = await qwen4Context.User.AnswerUserQuery(request.Message);
         return Ok(new { reply });
     }
 }

@@ -102,7 +102,7 @@ export default function App() {
     if (!result) return;
     if (result.pending) return setNotice({ text: result.message });
     setSelectedId(result.id);
-    setNotice({ text: "Saved. Locked by Tide; the server stored only ciphertext." });
+    setNotice({ text: "Saved. The body is locked by Tide and stored as ciphertext; the title is stored in plain text." });
     await loadNotes();
   }
 
@@ -120,7 +120,7 @@ export default function App() {
     if (!message) return;
     setQuestion("");
     setChat((c) => [...c, { who: "You", text: message }]);
-    const result = await run(() => api("/api/agent", { method: "POST", body: JSON.stringify({ message }) }));
+    const result = await run(() => api("/user/agent", { method: "POST", body: JSON.stringify({ message }) }));
     if (!result) return;
     const reply = result.pending ? result.message : result.reply;
     setChat((c) => [...c, { who: "Agent", text: reply }]);
