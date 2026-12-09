@@ -2,7 +2,6 @@ using Tide.Asgard.AspNetCore.Authentication;
 using Tide.Asgard.AspNetCore.Authentication.SetupHelpers;
 using Tide.Asgard.AspNetCore.Authentication.TokenExchange;
 using Tide.Asgard.Core.PolicyHelpers;
-using TideNotes.Server.Agent;
 using TideNotes.Server.Notes;
 
 // Loads the repo's gitignored .env (e.g. Agent__ApiKey) into environment variables. Real env vars win.
@@ -29,10 +28,9 @@ builder.Services.AddSingleton<NoteStore>();
 builder.Services.AddScoped<TidecloakPolicyProvider>();
 builder.Services.AddScoped<TideNoteCrypto>();
 builder.Services.AddScoped<NoteService>();
-builder.Services.AddScoped<NoteTools>();
 
 // The agent's LLM: any OpenAI-compatible endpoint (Ollama, OpenAI, Azure OpenAI, Anthropic, Gemini, vLLM, ...).
-// Which one is configuration only: Agent:Endpoint, Agent:Model, Agent:ApiKey (and optionally Agent:BasePrompt).
+// Which one is configuration only: Agent:Endpoint, Agent:Model, Agent:ApiKey.
 builder.AddNotesAgent();
 
 var app = builder.Build();
