@@ -1,34 +1,28 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Tide.Asgard.AspNetCore.Authentication.TokenExchange;
 
 namespace TideNotes.Server.Notes;
 
 public sealed record NoteInput(string Title, string Body);
 
 /// <summary>
-/// REST API for notes. Actions that lock or unlock carry [RequireExchangeApproval(TideEnabled)]: the
-/// browser must have delegated to this backend, signed with its Tide session key. Until then Asgard
-/// answers 401 and tidecloak-js signs the approval and retries.
+/// REST API for the signed-in user's notes. Tide encryption is off for now, so no action needs a delegated
+/// token or the notes policy.
 /// </summary>
 [Authorize]
 [ApiController]
 [Route("api/notes")]
-public sealed class NotesController(NoteService notes) : ControllerBase
+public sealed class NotesController(NotesService notes) : ControllerBase
 {
     private string OwnerId => User.OwnerId();
 
     [HttpGet]
-    [RequireExchangeApproval(ApprovalRequirement.TideEnabled)]
-    [RequireNotesPolicy]
     public async Task<IActionResult> List()
     {
         return Ok(await notes.ListAsync(OwnerId));
     }
 
     [HttpPost]
-    [RequireExchangeApproval(ApprovalRequirement.TideEnabled)]
-    [RequireNotesPolicy]
     public async Task<IActionResult> Create(NoteInput input)
     {
         try { return Ok(await notes.CreateAsync(OwnerId, input.Title, input.Body)); }
@@ -36,8 +30,6 @@ public sealed class NotesController(NoteService notes) : ControllerBase
     }
 
     [HttpPut("{id}")]
-    [RequireExchangeApproval(ApprovalRequirement.TideEnabled)]
-    [RequireNotesPolicy]
     public async Task<IActionResult> Update(string id, NoteInput input)
     {
         try

@@ -2,6 +2,7 @@ server/TideNotes.Server/bin/
 server/TideNotes.Server/obj/
 server/TideNotes.Server/wwwroot/
 server/TideNotes.Server/data/
+server/TideNotes.Server/notes.db*
 data/
 client/node_modules/
 vendor/tidecloak-js/packages/tidecloak-js/node_modules/

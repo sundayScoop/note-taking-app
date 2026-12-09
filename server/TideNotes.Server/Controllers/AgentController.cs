@@ -10,14 +10,14 @@ public sealed record AgentRequest(string Message);
 [Authorize]
 [ApiController]
 [Route("user/agent")]
-public sealed class AgentController(Qwen4Context qwen4Context) : ControllerBase
+public sealed class AgentController(DefaultAgentContext defaultContext) : ControllerBase
 {
     [HttpPost]
     [RequireExchangeApproval(ApprovalRequirement.TideEnabled)]
     [RequireNotesPolicy]
     public async Task<IActionResult> Ask(AgentRequest request)
     {
-        var reply = await qwen4Context.User.AnswerUserQuery(request.Message);
+        var reply = await defaultContext.User.AnswerUserQuery(request.Message);
         return Ok(new { reply });
     }
 }

@@ -53,7 +53,7 @@ public abstract class ModelCapabilitySubSet(UniversalModelContextSet parent)
             ?? throw new InvalidOperationException($"Execute must be called from a goal method of {GetType().Name}, but was called from '{action}'.");
 
         // Rechecked here in case registration was skipped.
-        EnsureAllowed(GetType(), method);
+        EnsureCapabilityAllowed(GetType(), method);
 
         var uses = method.GetCustomAttribute<UsesAttribute>();
         var goal = method.GetCustomAttribute<GoalAttribute>() ?? throw new InvalidOperationException($"{GetType().Name}.{method.Name} calls Execute but has no [Goal].");
@@ -113,30 +113,30 @@ public abstract class ModelCapabilitySubSet(UniversalModelContextSet parent)
     private const BindingFlags GoalMethods = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
 
     /// <summary>Checks every goal against the set's <see cref="AllowsAttribute"/>. Run at registration.</summary>
-    internal static void Validate(Type setType)
+    internal static void ValidateAllCapabilities(Type modelCapabilitySubsetType)
     {
-        foreach (var goal in setType.GetMethods(GoalMethods).Where(m => m.IsDefined(typeof(GoalAttribute))))
-            EnsureAllowed(setType, goal);
+        foreach (var goal in modelCapabilitySubsetType.GetMethods(GoalMethods).Where(m => m.IsDefined(typeof(GoalAttribute))))
+            EnsureCapabilityAllowed(modelCapabilitySubsetType, goal);
     }
 
     /// <summary>Throws if <paramref name="goal"/> uses a capability its set doesn't allow.</summary>
-    private static void EnsureAllowed(Type setType, MethodInfo goal)
+    private static void EnsureCapabilityAllowed(Type modelCapabilitySubsetType, MethodInfo goal)
     {
-        var allowed = setType.GetCustomAttribute<AllowsAttribute>()?.Capabilities ?? new HashSet<Enum>();
+        var allowed = modelCapabilitySubsetType.GetCustomAttribute<AllowsAttribute>()?.Capabilities ?? new HashSet<Enum>();
         var denied = (goal.GetCustomAttribute<UsesAttribute>()?.Capabilities ?? [])
             .Where(c => !allowed.Contains(c))
             .ToList();
 
         if (denied.Count > 0)
             throw new InvalidOperationException(
-                $"{setType.Name}.{goal.Name} uses {string.Join(", ", denied.Select(c => $"{c.GetType().Name}.{c}"))}, which {setType.Name} does not allow. " +
-                $"Add it to [Allows] on {setType.Name} if it should.");
+                $"{modelCapabilitySubsetType.Name}.{goal.Name} uses {string.Join(", ", denied.Select(c => $"{c.GetType().Name}.{c}"))}, which {modelCapabilitySubsetType.Name} does not allow. " +
+                $"Add it to [Allows] on {modelCapabilitySubsetType.Name} if it should.");
     }
 
     /// <summary>
     /// Throws if two providers share a type, e.g. <c>[AcceptContext&lt;ClockProvider&gt;(), new ClockProvider()]</c>.
     /// </summary>
-    private static void EnsureUniqueProviderTypes(IEnumerable<AIContextProvider> providers, Type setType)
+    private static void EnsureUniqueProviderTypes(IEnumerable<AIContextProvider> providers, Type modelCapabilitySubsetType)
     {
         var duplicated = providers
             .GroupBy(p => p.GetType())
@@ -146,7 +146,7 @@ public abstract class ModelCapabilitySubSet(UniversalModelContextSet parent)
 
         if (duplicated.Count > 0)
             throw new InvalidOperationException(
-                $"{setType.Name}.ContextProviders has more than one {string.Join(", ", duplicated)}. List each provider type once.");
+                $"{modelCapabilitySubsetType.Name}.ContextProviders has more than one {string.Join(", ", duplicated)}. List each provider type once.");
     }
 
     /// <summary>The user message: one "name: value" per input, or "(no inputs)". CancellationToken is skipped.</summary>

@@ -24,16 +24,25 @@ policy.UseForEncyption();
 policy.UseForDecryption();
 builder.Services.AddSingleton(new NotesPolicy("tide-notes-v1", policy.BuildPolicy()));
 
-builder.Services.AddSingleton<NoteStore>();
+var notesDb = builder.Configuration.GetConnectionString("Notes") ?? "Data Source=notes.db";
+builder.Services.AddSqlite<NotesDbContext>(notesDb);
+builder.Services.AddScoped<NotesService>();
 builder.Services.AddScoped<TidecloakPolicyProvider>();
 builder.Services.AddScoped<TideNoteCrypto>();
-builder.Services.AddScoped<NoteService>();
+builder.Services.AddHttpContextAccessor();
 
 // The agent's LLM: any OpenAI-compatible endpoint (Ollama, OpenAI, Azure OpenAI, Anthropic, Gemini, vLLM, ...).
 // Which one is configuration only: Agent:Endpoint, Agent:Model, Agent:ApiKey.
 builder.AddNotesAgent();
 
 var app = builder.Build();
+
+// Creates the database and its tables if they don't exist. No migrations: after changing the model, delete notes.db.
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<NotesDbContext>();
+    db.Database.EnsureCreated();
+}
 
 app.UseExceptionHandler(); // required by Asgard, which reports its errors through it
 app.UseDefaultFiles();     // the frontend, built by client/ into wwwroot

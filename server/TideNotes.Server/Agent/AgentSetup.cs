@@ -3,6 +3,7 @@ using Easy.Agent.Extensions;
 using Easy.Agent.Options;
 using Microsoft.Extensions.AI;
 using OpenAI;
+using TideNotes.Server.Agent;
 
 public static class AgentSetup
 {
@@ -23,8 +24,8 @@ public static class AgentSetup
                 ChatInterface = chatClient,      // connecting to llm
             }
         );
-        builder.Services.AddScoped<ClockProvider>(); // offered by Qwen4Context to its capability sets
-        builder.Services.AddModelContextSet<Qwen4Context>(); // checks each goal's [Uses] against its set's [Allows]
+        //builder.Services.AddScoped<ClockProvider>(); 
+        builder.Services.AddModelContextSet<DefaultAgentContext>(); 
 
         return builder;
     }

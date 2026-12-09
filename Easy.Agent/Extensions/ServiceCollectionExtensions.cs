@@ -10,13 +10,13 @@ public static class ServiceCollectionExtensions
     /// within its set's [Allows]. Throws if one is not, so the app does not start with a goal that exceeds its ceiling.
     /// The capability sets are found from the context set's properties of a <see cref="ModelCapabilitySubSet"/> type.
     /// </summary>
-    public static IServiceCollection AddModelContextSet<TContext>(this IServiceCollection services)
-        where TContext : UniversalModelContextSet
+    public static IServiceCollection AddModelContextSet<TUniversalModelContext>(this IServiceCollection services)
+        where TUniversalModelContext : UniversalModelContextSet
     {
-        foreach (var property in typeof(TContext).GetProperties()
+        foreach (var property in typeof(TUniversalModelContext).GetProperties()
                      .Where(p => p.PropertyType.IsSubclassOf(typeof(ModelCapabilitySubSet))))
-            ModelCapabilitySubSet.Validate(property.PropertyType);
+            ModelCapabilitySubSet.ValidateAllCapabilities(property.PropertyType);
 
-        return services.AddScoped<TContext>();
+        return services.AddScoped<TUniversalModelContext>();
     }
 }
