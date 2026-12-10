@@ -2,9 +2,9 @@ using System.Collections.Concurrent;
 using System.Reflection;
 using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;
-using Easy.Agent.Options;
+using Orion.Options;
 
-namespace Easy.Agent.ContextSets;
+namespace Orion.ContextSets;
 
 public abstract class UniversalModelContextSet
 {

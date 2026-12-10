@@ -1,7 +1,7 @@
-using Easy.Agent.ContextSets;
+using Orion.ContextSets;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Easy.Agent.Extensions;
+namespace Orion.Extensions;
 
 public static class ServiceCollectionExtensions
 {

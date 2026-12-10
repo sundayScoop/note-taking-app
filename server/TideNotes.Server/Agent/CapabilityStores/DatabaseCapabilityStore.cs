@@ -1,5 +1,5 @@
 using System.ComponentModel;
-using Easy.Agent.Attributes;
+using Orion.Attributes;
 using TideNotes.Server.Notes;
 
 namespace TideNotes.Server.Agent.CapabilityStore;

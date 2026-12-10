@@ -1,6 +1,6 @@
 using Microsoft.Extensions.AI;
 
-namespace Easy.Agent.Options;
+namespace Orion.Options;
 
 /// <summary>
 /// Options for every context set. Stores need no registration here: a capability's store is named by

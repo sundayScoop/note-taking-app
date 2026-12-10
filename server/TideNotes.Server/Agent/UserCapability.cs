@@ -1,6 +1,6 @@
-using Easy.Agent.Attributes;
-using Easy.Agent.ContextSets;
-using Easy.Agent.Options;
+using Orion.Attributes;
+using Orion.ContextSets;
+using Orion.Options;
 using TideNotes.Server.Agent.CapabilityStore;
 
 namespace TideNotes.Server.Agent;

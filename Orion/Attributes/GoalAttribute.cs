@@ -1,4 +1,4 @@
-namespace Easy.Agent.Attributes;
+namespace Orion.Attributes;
 
 [AttributeUsage(AttributeTargets.Method)]
 public sealed class GoalAttribute(string prompt) : Attribute

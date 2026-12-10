@@ -1,4 +1,4 @@
-namespace Easy.Agent.Attributes;
+namespace Orion.Attributes;
 
 /// <summary>
 /// The capabilities a capability set's goals may use: its ceiling. Every goal's <see cref="UsesAttribute"/> must be

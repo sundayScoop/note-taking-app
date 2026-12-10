@@ -1,7 +1,7 @@
 using System.ComponentModel;
-using Easy.Agent.Attributes;
-using Easy.Agent.ContextSets;
-using Easy.Agent.Options;
+using Orion.Attributes;
+using Orion.ContextSets;
+using Orion.Options;
 using Microsoft.Agents.AI;
 using static DatabaseCapabilitiesStore;
 

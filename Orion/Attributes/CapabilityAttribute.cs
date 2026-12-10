@@ -1,4 +1,4 @@
-namespace Easy.Agent.Attributes;
+namespace Orion.Attributes;
 
 [AttributeUsage(AttributeTargets.Method, AllowMultiple = false)]
 public sealed class CapabilityAttribute(object capability) : Attribute

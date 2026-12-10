@@ -1,4 +1,4 @@
-namespace Easy.Agent.Attributes;
+namespace Orion.Attributes;
 
 /// <summary>
 /// Marks an enum as a list of capabilities and names the store whose <see cref="CapabilityAttribute"/> methods implement them.

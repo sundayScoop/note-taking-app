@@ -1,6 +1,6 @@
 using System.ClientModel;
-using Easy.Agent.Extensions;
-using Easy.Agent.Options;
+using Orion.Extensions;
+using Orion.Options;
 using Microsoft.Extensions.AI;
 using OpenAI;
 using TideNotes.Server.Agent;

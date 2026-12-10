@@ -2,12 +2,12 @@ using System.Collections.Concurrent;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
-using Easy.Agent.Attributes;
+using Orion.Attributes;
 using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Easy.Agent.ContextSets;
+namespace Orion.ContextSets;
 
 public abstract class ModelCapabilitySubSet(UniversalModelContextSet parent)
 {
